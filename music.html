@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Music | ばんだう</title>
+    <meta name="description" content="ばんだうが作曲した楽曲の一覧ページです。" />
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg:        #0b0b12;
+            --surface:   rgba(255,255,255,0.04);
+            --border:    rgba(255,255,255,0.08);
+            --text:      #eeeef5;
+            --muted:     #7878a0;
+            --accent:    #5b8cfc;
+            --accent-bg: rgba(91,140,252,0.15);
+            --music:     #a78bfa;
+            --music-bg:  rgba(167,139,250,0.15);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", "Noto Sans JP", system-ui, sans-serif;
+            line-height: 1.7;
+        }
+
+        /* ── Navigation ── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 2.5rem;
+            background: rgba(11,11,18,0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-logo { font-weight: 800; font-size: 1.1rem; color: var(--accent); text-decoration: none; letter-spacing: -0.02em; }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.875rem; transition: color .2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+        /* ── Hero ── */
+        .hero {
+            padding: 10rem 2rem 5rem;
+            text-align: center; position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse 60% 70% at 50% 40%, rgba(167,139,250,.10) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero::after {
+            content: ''; position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.013) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.013) 1px, transparent 1px);
+            background-size: 60px 60px; pointer-events: none;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+        }
+        .hero-icon  { position: relative; font-size: 3rem;   margin-bottom: 1.25rem; animation: fadeUp .5s       ease both; }
+        .hero-label { position: relative; font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; color: var(--music); margin-bottom: .75rem; animation: fadeUp .5s .05s ease both; }
+        .hero h1    { position: relative; font-size: clamp(2.2rem,5vw,3.5rem); font-weight: 900; letter-spacing: -.03em; margin-bottom: 1rem; animation: fadeUp .5s .1s ease both; }
+        .hero h1 span { background: linear-gradient(135deg,#a78bfa 0%,#f472b6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-desc  { position: relative; color: var(--muted); font-size: 1rem; max-width: 420px; margin: 0 auto; animation: fadeUp .5s .15s ease both; }
+        @keyframes fadeUp { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform: translateY(0); } }
+
+        /* ── Section ── */
+        .section { padding: 4rem 2rem 6rem; max-width: 960px; margin: 0 auto; }
+        .section-label { font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: var(--music); margin-bottom: .5rem; }
+        .section h2 { font-size: 1.8rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .75rem; }
+        .section-sub { color: var(--muted); margin-bottom: 2.5rem; }
+
+        /* ── Music Grid ── */
+        .music-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 1.5rem; }
+
+        .music-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; overflow: hidden;
+            display: flex; flex-direction: column;
+            transition: all .2s;
+        }
+        .music-card:hover { border-color: var(--music); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+
+        /* ── YouTube Thumbnail ── */
+        .yt-thumb { position: relative; width: 100%; aspect-ratio: 16/9; background: #111118; cursor: pointer; overflow: hidden; }
+        .yt-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s, opacity .3s; }
+        .yt-thumb:hover img { transform: scale(1.04); opacity: .85; }
+        .yt-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0); transition: background .2s; }
+        .yt-thumb:hover .yt-overlay { background: rgba(0,0,0,.25); }
+        .yt-btn { width: 56px; height: 56px; background: rgba(167,139,250,.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; padding-left: 4px; box-shadow: 0 4px 20px rgba(167,139,250,.5); transition: transform .2s, background .2s; }
+        .yt-thumb:hover .yt-btn { transform: scale(1.1); background: rgba(167,139,250,1); }
+        .yt-thumb iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+
+        /* ── Audio Art ── */
+        .audio-art {
+            position: relative; width: 100%; aspect-ratio: 16/9;
+            background: linear-gradient(135deg, rgba(167,139,250,.14), rgba(91,140,252,.08));
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .audio-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .audio-art .art-icon { font-size: 3rem; position: relative; z-index: 1; }
+
+        /* ── Custom Player Bar ── */
+        .player-bar {
+            display: flex; align-items: center; gap: .75rem;
+            padding: .875rem 1rem;
+            background: rgba(0,0,0,.25);
+            border-top: 1px solid var(--border);
+        }
+        .play-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--music); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; flex-shrink: 0; user-select: none;
+            transition: all .2s;
+            font-size: .9rem;
+            padding-left: 2px;
+        }
+        .play-btn.playing { padding-left: 0; }
+        .play-btn:hover { background: #c4b5fd; transform: scale(1.08); box-shadow: 0 0 14px rgba(167,139,250,.55); }
+
+        .progress-track {
+            flex: 1; height: 4px; background: rgba(255,255,255,.1);
+            border-radius: 2px; cursor: pointer; position: relative;
+            transition: height .15s;
+        }
+        .progress-track:hover { height: 6px; }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: var(--music); border-radius: 2px;
+            box-shadow: 0 0 8px rgba(167,139,250,.6);
+            pointer-events: none;
+        }
+        .time-disp {
+            font-size: .7rem; color: var(--muted); white-space: nowrap;
+            font-variant-numeric: tabular-nums; flex-shrink: 0;
+            min-width: 74px; text-align: right;
+        }
+
+        /* ── Placeholder ── */
+        .thumb-placeholder {
+            width: 100%; aspect-ratio: 16/9;
+            background: linear-gradient(135deg, rgba(167,139,250,.08), rgba(91,140,252,.05));
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            gap: .5rem; color: var(--muted); font-size: .85rem;
+        }
+        .thumb-placeholder .ph-icon { font-size: 2rem; }
+
+        /* ── Song Info ── */
+        .music-info { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+        .music-info h3 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+        .music-info p  { font-size: .82rem; color: var(--muted); margin-bottom: 1rem; flex: 1; }
+        .music-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+        .genre-tag  { font-size: .72rem; padding: .2rem .65rem; border-radius: 5px; background: var(--music-bg); color: var(--music); }
+        .music-date { font-size: .75rem; color: var(--muted); }
+
+        /* ── Download Button ── */
+        .dl-btn {
+            display: flex; align-items: center; justify-content: center; gap: .45rem;
+            margin-top: 1rem; padding: .55rem 1rem;
+            border: 1px solid var(--border); border-radius: 8px;
+            color: var(--muted); text-decoration: none;
+            font-size: .82rem; font-weight: 500;
+            transition: all .2s;
+        }
+        .dl-btn:hover { border-color: var(--music); color: var(--music); background: var(--music-bg); }
+        .dl-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+        /* ── Footer ── */
+        footer { text-align: center; padding: 2.5rem; color: var(--muted); font-size: .82rem; border-top: 1px solid var(--border); }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* ── Responsive ── */
+        @media (max-width: 640px) {
+            nav { padding: .875rem 1.25rem; }
+            .nav-links { display: none; }
+            .section { padding: 3rem 1.25rem 5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="nav-logo">ばんだう</a>
+    <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="index.html#works">Works</a></li>
+        <li><a href="music.html" class="active">Music</a></li>
+        <li><a href="index.html#sns">Contact</a></li>
+    </ul>
+</nav>
+
+<div class="hero">
+    <div class="hero-icon">🎵</div>
+    <p class="hero-label">Original Music</p>
+    <h1>作曲した<span>楽曲</span></h1>
+    <p class="hero-desc">▶ で試聴、⬇ でダウンロードできます。</p>
+</div>
+
+<section class="section">
+    <p class="section-label">Tracks</p>
+    <h2>楽曲一覧</h2>
+    <p class="section-sub">作曲したオリジナル楽曲を公開しています。</p>
+
+    <div class="music-grid">
+
+        <!--
+        ╔══════════════════════════════════════════════════════╗
+        ║  カードの種類と使い方                                ║
+        ╠══════════════════════════════════════════════════════╣
+        ║                                                      ║
+        ║  【パターン A】MP3/WAV 直接再生 + ダウンロード      ║
+        ║    1. <div class="audio-section" data-src="...">    ║
+        ║       の data-src に音楽ファイルのパスを指定        ║
+        ║       例: data-src="music/song1.mp3"                ║
+        ║    2. <a href="..." download class="dl-btn">        ║
+        ║       の href も同じパスに                          ║
+        ║    3. ファイルは music/ フォルダに置くのが便利      ║
+        ║                                                      ║
+        ║  【パターン B】YouTube 埋め込み + ダウンロード      ║
+        ║    1. data-id="VIDEO_ID" を YouTube動画IDに変更     ║
+        ║       (URLの watch?v= 以降の文字列)                 ║
+        ║    2. img src の VIDEO_ID も同じIDに変更            ║
+        ║    3. ダウンロードが不要なら dl-btn ごと削除        ║
+        ║                                                      ║
+        ║  【パターン C】準備中                               ║
+        ║    そのまま使用                                      ║
+        ║                                                      ║
+        ╚══════════════════════════════════════════════════════╝
+        -->
+
+
+        <!-- ▼▼ パターン A: MP3/WAV プレイヤー + ダウンロード ▼▼ -->
+        <div class="music-card">
+
+            <!-- TODO: data-src を実際のファイルパスに変えてください -->
+            <div class="audio-section" data-src="music/song1.mp3">
+
+                <!--
+                    カバー画像があれば img タグを追加:
+                    <div class="audio-art">
+                        <img src="covers/song1.jpg" alt="曲名1">
+                        <span class="art-icon">🎵</span>
+                    </div>
+                -->
+                <div class="audio-art">
+                    <span class="art-icon">🎵</span>
+                </div>
+
+                <div class="player-bar">
+                    <button class="play-btn" aria-label="再生">▶</button>
+                    <div class="progress-track">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <span class="time-disp">0:00 / --:--</span>
+                </div>
+            </div>
+
+            <div class="music-info">
+                <!-- TODO: 曲名・説明・ジャンル・日付を変えてください -->
+                <h3>曲名 1</h3>
+                <p>ここに曲の説明や制作のコメントを書きます。</p>
+                <div class="music-meta">
+                    <span class="genre-tag">BGM</span>
+                    <span class="music-date">2026-06</span>
+                </div>
+                <!-- TODO: href を音楽ファイルのパスに変えてください -->
+                <a href="music/song1.mp3" download class="dl-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12l7 7 7-7"/><line x1="3" y1="21" x2="21" y2="21"/>
+                    </svg>
+                    ダウンロード (MP3)
+                </a>
+            </div>
+        </div>
+
+
+        <!-- ▼▼ パターン B: YouTube 埋め込み + ダウンロード ▼▼ -->
+        <div class="music-card">
+
+            <!-- TODO: data-id と img src の VIDEO_ID を実際の YouTube 動画ID に変えてください -->
+            <div class="yt-thumb" data-id="VIDEO_ID">
+                <img src="https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg" alt="曲名 2" loading="lazy" />
+                <div class="yt-overlay">
+                    <div class="yt-btn">▶</div>
+                </div>
+            </div>
+
+            <div class="music-info">
+                <h3>曲名 2</h3>
+                <p>ここに曲の説明や制作のコメントを書きます。</p>
+                <div class="music-meta">
+                    <span class="genre-tag">ポップ</span>
+                    <span class="music-date">2026-05</span>
+                </div>
+                <!-- MP3 がない場合はこの dl-btn ごと削除してください -->
+                <a href="music/song2.mp3" download class="dl-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12l7 7 7-7"/><line x1="3" y1="21" x2="21" y2="21"/>
+                    </svg>
+                    ダウンロード (MP3)
+                </a>
+            </div>
+        </div>
+
+
+        <!-- ▼▼ パターン C: 準備中 ▼▼ -->
+        <div class="music-card">
+            <div class="thumb-placeholder">
+                <span class="ph-icon">🎹</span>
+                <span>準備中</span>
+            </div>
+            <div class="music-info">
+                <h3>曲名 3</h3>
+                <p>ここに曲の説明や制作のコメントを書きます。</p>
+                <div class="music-meta">
+                    <span class="genre-tag">アンビエント</span>
+                    <span class="music-date">近日公開</span>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /music-grid -->
+</section>
+
+<footer>
+    <p>&#169; 2026 ばんだう &mdash; <a href="index.html">ホームに戻る</a></p>
+</footer>
+
+<script>
+/* ── YouTube: クリックで iframe 再生 ── */
+document.querySelectorAll('.yt-thumb').forEach(function(thumb) {
+    thumb.addEventListener('click', function() {
+        var id = this.dataset.id;
+        if (!id || id === 'VIDEO_ID') return;
+        var iframe = document.createElement('iframe');
+        iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1';
+        iframe.allow = 'autoplay; encrypted-media; fullscreen';
+        iframe.allowFullscreen = true;
+        this.innerHTML = '';
+        this.appendChild(iframe);
+    });
+});
+
+/* ── カスタム音声プレイヤー ── */
+document.querySelectorAll('.audio-section').forEach(function(section) {
+    var src = section.dataset.src;
+    if (!src) return;
+
+    var audio    = new Audio(src);
+    var playBtn  = section.querySelector('.play-btn');
+    var fillEl   = section.querySelector('.progress-fill');
+    var trackEl  = section.querySelector('.progress-track');
+    var timeEl   = section.querySelector('.time-disp');
+
+    function fmt(s) {
+        if (!isFinite(s) || isNaN(s)) return '--:--';
+        return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    }
+
+    /* 再生 / 一時停止 */
+    playBtn.addEventListener('click', function() {
+        if (audio.paused) {
+            /* 他のプレイヤーを停止 */
+            document.querySelectorAll('.audio-section').forEach(function(s) {
+                if (s !== section && s._aud && !s._aud.paused) {
+                    s._aud.pause();
+                    var btn = s.querySelector('.play-btn');
+                    btn.textContent = '▶';
+                    btn.classList.remove('playing');
+                    btn.style.paddingLeft = '2px';
+                }
+            });
+            audio.play().catch(function() {});
+            playBtn.textContent = '⏸';
+            playBtn.classList.add('playing');
+            playBtn.style.paddingLeft = '0';
+        } else {
+            audio.pause();
+            playBtn.textContent = '▶';
+            playBtn.classList.remove('playing');
+            playBtn.style.paddingLeft = '2px';
+        }
+    });
+
+    /* 進捗更新 */
+    audio.addEventListener('timeupdate', function() {
+        if (!isFinite(audio.duration)) return;
+        fillEl.style.width = (audio.currentTime / audio.duration * 100) + '%';
+        timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+    });
+
+    /* 総再生時間の表示 */
+    audio.addEventListener('loadedmetadata', function() {
+        timeEl.textContent = '0:00 / ' + fmt(audio.duration);
+    });
+
+    /* 再生終了 */
+    audio.addEventListener('ended', function() {
+        playBtn.textContent = '▶';
+        playBtn.classList.remove('playing');
+        playBtn.style.paddingLeft = '2px';
+        fillEl.style.width = '0%';
+        timeEl.textContent = '0:00 / ' + fmt(audio.duration);
+    });
+
+    /* シーク (クリックで位置移動) */
+    trackEl.addEventListener('click', function(e) {
+        if (!isFinite(audio.duration)) return;
+        var rect = trackEl.getBoundingClientRect();
+        audio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * audio.duration;
+    });
+
+    section._aud = audio;
+});
+</script>
+</body>
+</html>

@@ -480,6 +480,49 @@
                 text-decoration: underline;
             }
 
+            /* ── Music Banner ── */
+            .music-banner {
+                display: flex; align-items: center; gap: 1.25rem;
+                padding: 1.5rem 2rem;
+                background: linear-gradient(135deg, rgba(167,139,250,0.10), rgba(91,140,252,0.08));
+                border: 1px solid rgba(167,139,250,0.25);
+                border-radius: 14px;
+                text-decoration: none; color: inherit;
+                transition: all .2s;
+            }
+
+            .music-banner:hover {
+                border-color: rgba(167,139,250,0.6);
+                transform: translateY(-2px);
+                box-shadow: 0 10px 36px rgba(167,139,250,0.15);
+            }
+
+            .music-banner-icon {
+                font-size: 2.2rem; flex-shrink: 0;
+            }
+
+            .music-banner-text {
+                flex: 1;
+                display: flex; flex-direction: column; gap: 0.2rem;
+            }
+
+            .music-banner-text strong {
+                font-size: 1rem; font-weight: 700;
+            }
+
+            .music-banner-text span {
+                font-size: 0.82rem; color: var(--muted);
+            }
+
+            .music-banner-arrow {
+                font-size: 1.4rem; color: var(--muted);
+                transition: transform .2s;
+            }
+
+            .music-banner:hover .music-banner-arrow {
+                transform: translateX(4px); color: var(--text);
+            }
+
             /* ── Responsive ── */
             @media (max-width: 640px) {
                 nav {
@@ -510,6 +553,7 @@
             <ul class="nav-links">
                 <li><a href="#about">About</a></li>
                 <li><a href="#works">Works</a></li>
+                <li><a href="music.html">Music</a></li>
                 <li><a href="#sns">Contact</a></li>
             </ul>
         </nav>
@@ -619,6 +663,24 @@
                     </div>
                 </a>
             </div>
+        </section>
+
+        <hr class="divider" />
+
+        <!-- ── Music ── -->
+        <section class="section" id="music">
+            <p class="section-label">Music</p>
+            <h2>楽曲</h2>
+            <p class="section-sub">オリジナル楽曲を制作・公開しています。</p>
+
+            <a href="music.html" class="music-banner">
+                <div class="music-banner-icon">🎵</div>
+                <div class="music-banner-text">
+                    <strong>楽曲ページを見る</strong>
+                    <span>作曲したオリジナル曲の一覧へ</span>
+                </div>
+                <div class="music-banner-arrow">→</div>
+            </a>
         </section>
 
         <hr class="divider" />
