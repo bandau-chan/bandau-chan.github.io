@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Your Name | Developer & Creator</title>
+        <meta
+            name="description"
+            content="プログラムを作り、YouTubeやXで発信する開発者のポートフォリオサイトです。"
+        />
+        <style>
+            *,
+            *::before,
+            *::after {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            :root {
+                --bg: #0b0b12;
+                --surface: rgba(255, 255, 255, 0.04);
+                --border: rgba(255, 255, 255, 0.08);
+                --text: #eeeef5;
+                --muted: #7878a0;
+                --accent: #5b8cfc;
+                --accent-bg: rgba(91, 140, 252, 0.15);
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Segoe UI", "Noto Sans JP", system-ui, sans-serif;
+                line-height: 1.7;
+            }
+
+            /* ── Navigation ── */
+            nav {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 999;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1rem 2.5rem;
+                background: rgba(11, 11, 18, 0.85);
+                backdrop-filter: blur(14px);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .nav-logo {
+                font-weight: 800;
+                font-size: 1.1rem;
+                color: var(--accent);
+                text-decoration: none;
+                letter-spacing: -0.02em;
+            }
+
+            .nav-links {
+                display: flex;
+                gap: 2.5rem;
+                list-style: none;
+            }
+            .nav-links a {
+                color: var(--muted);
+                text-decoration: none;
+                font-size: 0.875rem;
+                transition: color 0.2s;
+            }
+            .nav-links a:hover {
+                color: var(--text);
+            }
+
+            /* ── Hero ── */
+            .hero {
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                padding: 8rem 2rem 4rem;
+                position: relative;
+                overflow: hidden;
+            }
+
+            /* subtle radial glow */
+            .hero::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    ellipse 70% 60% at 50% 45%,
+                    rgba(91, 140, 252, 0.1) 0%,
+                    transparent 70%
+                );
+                pointer-events: none;
+            }
+
+            /* grid lines decoration */
+            .hero::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background-image:
+                    linear-gradient(
+                        rgba(255, 255, 255, 0.015) 1px,
+                        transparent 1px
+                    ),
+                    linear-gradient(
+                        90deg,
+                        rgba(255, 255, 255, 0.015) 1px,
+                        transparent 1px
+                    );
+                background-size: 60px 60px;
+                pointer-events: none;
+                mask-image: radial-gradient(
+                    ellipse 80% 80% at 50% 50%,
+                    black,
+                    transparent
+                );
+            }
+
+            .hero-badge {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.3rem 1rem;
+                border: 1px solid rgba(91, 140, 252, 0.4);
+                border-radius: 100px;
+                font-size: 0.75rem;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--accent);
+                margin-bottom: 1.75rem;
+                animation: fadeUp 0.6s ease both;
+            }
+
+            .hero-badge::before {
+                content: "";
+                display: inline-block;
+                width: 6px;
+                height: 6px;
+                background: var(--accent);
+                border-radius: 50%;
+                animation: pulse 2s infinite;
+            }
+
+            @keyframes pulse {
+                0%,
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                50% {
+                    opacity: 0.4;
+                    transform: scale(0.8);
+                }
+            }
+
+            .hero h1 {
+                position: relative;
+                font-size: clamp(2.8rem, 7vw, 5rem);
+                font-weight: 900;
+                letter-spacing: -0.035em;
+                line-height: 1.05;
+                margin-bottom: 1.25rem;
+                animation: fadeUp 0.6s 0.1s ease both;
+            }
+
+            .hero h1 .gradient {
+                background: linear-gradient(
+                    135deg,
+                    #5b8cfc 0%,
+                    #a78bfa 60%,
+                    #f472b6 100%
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .hero-desc {
+                position: relative;
+                font-size: 1.05rem;
+                color: var(--muted);
+                max-width: 480px;
+                margin-bottom: 2.5rem;
+                animation: fadeUp 0.6s 0.2s ease both;
+            }
+
+            .hero-btns {
+                position: relative;
+                display: flex;
+                gap: 0.875rem;
+                flex-wrap: wrap;
+                justify-content: center;
+                animation: fadeUp 0.6s 0.3s ease both;
+            }
+
+            @keyframes fadeUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* ── Buttons ── */
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                padding: 0.75rem 1.75rem;
+                border-radius: 8px;
+                font-size: 0.9rem;
+                font-weight: 600;
+                text-decoration: none;
+                cursor: pointer;
+                border: none;
+                transition: all 0.2s;
+            }
+
+            .btn-primary {
+                background: var(--accent);
+                color: #fff;
+            }
+            .btn-primary:hover {
+                background: #4a7ae8;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 32px rgba(91, 140, 252, 0.4);
+            }
+
+            .btn-outline {
+                background: transparent;
+                color: var(--text);
+                border: 1px solid var(--border);
+            }
+            .btn-outline:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+                transform: translateY(-2px);
+            }
+
+            /* ── Sections ── */
+            .section {
+                padding: 6rem 2rem;
+                max-width: 960px;
+                margin: 0 auto;
+            }
+
+            .section-label {
+                font-size: 0.72rem;
+                letter-spacing: 0.15em;
+                text-transform: uppercase;
+                color: var(--accent);
+                margin-bottom: 0.5rem;
+            }
+
+            .section h2 {
+                font-size: 1.9rem;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                margin-bottom: 0.75rem;
+            }
+
+            .section-sub {
+                color: var(--muted);
+                max-width: 480px;
+                margin-bottom: 3rem;
+            }
+
+            .divider {
+                border: none;
+                border-top: 1px solid var(--border);
+                margin: 0;
+            }
+
+            /* ── About ── */
+            .about-grid {
+                display: grid;
+                grid-template-columns: 160px 1fr;
+                gap: 3rem;
+                align-items: start;
+            }
+
+            .avatar {
+                width: 140px;
+                height: 140px;
+                border-radius: 50%;
+                background: linear-gradient(
+                    135deg,
+                    var(--accent-bg),
+                    rgba(167, 139, 250, 0.12)
+                );
+                border: 2px solid var(--border);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 3.5rem;
+            }
+
+            .about-body p {
+                color: var(--muted);
+                margin-bottom: 1rem;
+            }
+            .about-body p:last-child {
+                margin-bottom: 0;
+            }
+
+            .tags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin-top: 1.5rem;
+            }
+            .tag {
+                padding: 0.25rem 0.75rem;
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                font-size: 0.78rem;
+                color: var(--muted);
+            }
+
+            /* ── Works ── */
+            .works-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+                gap: 1.25rem;
+            }
+
+            .card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                padding: 1.5rem;
+                text-decoration: none;
+                color: inherit;
+                display: flex;
+                flex-direction: column;
+                transition: all 0.2s;
+                cursor: pointer;
+            }
+
+            .card:hover {
+                border-color: var(--accent);
+                transform: translateY(-3px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+            }
+
+            .card-icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+                background: var(--accent-bg);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.3rem;
+                margin-bottom: 1rem;
+            }
+
+            .card h3 {
+                font-size: 1rem;
+                font-weight: 700;
+                margin-bottom: 0.4rem;
+            }
+            .card p {
+                font-size: 0.82rem;
+                color: var(--muted);
+                flex: 1;
+                margin-bottom: 1rem;
+            }
+
+            .card-foot {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .lang-badge {
+                font-size: 0.72rem;
+                padding: 0.2rem 0.6rem;
+                border-radius: 5px;
+                background: var(--accent-bg);
+                color: var(--accent);
+            }
+
+            .card-link {
+                font-size: 0.8rem;
+                color: var(--muted);
+                display: flex;
+                align-items: center;
+                gap: 0.3rem;
+            }
+            .card:hover .card-link {
+                color: var(--accent);
+            }
+
+            /* ── SNS ── */
+            .sns-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 1rem;
+            }
+
+            .sns-card {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 1.25rem 1.5rem;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                text-decoration: none;
+                color: inherit;
+                transition: all 0.2s;
+            }
+
+            .sns-card:hover {
+                transform: translateY(-2px);
+            }
+            .sns-card.youtube:hover {
+                border-color: #ff0000;
+            }
+            .sns-card.x:hover {
+                border-color: #e7e7e7;
+            }
+
+            .sns-icon {
+                width: 48px;
+                height: 48px;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.4rem;
+                flex-shrink: 0;
+            }
+
+            .sns-icon.youtube {
+                background: rgba(255, 0, 0, 0.14);
+            }
+            .sns-icon.x {
+                background: rgba(255, 255, 255, 0.06);
+            }
+
+            .sns-info small {
+                font-size: 0.72rem;
+                color: var(--muted);
+                display: block;
+            }
+            .sns-info strong {
+                font-size: 0.95rem;
+            }
+
+            /* ── Footer ── */
+            footer {
+                text-align: center;
+                padding: 2.5rem;
+                color: var(--muted);
+                font-size: 0.82rem;
+                border-top: 1px solid var(--border);
+            }
+
+            footer a {
+                color: var(--accent);
+                text-decoration: none;
+            }
+            footer a:hover {
+                text-decoration: underline;
+            }
+
+            /* ── Responsive ── */
+            @media (max-width: 640px) {
+                nav {
+                    padding: 0.875rem 1.25rem;
+                }
+                .nav-links {
+                    display: none;
+                }
+                .hero h1 {
+                    font-size: 2.4rem;
+                }
+                .about-grid {
+                    grid-template-columns: 1fr;
+                }
+                .avatar {
+                    margin: 0 auto;
+                }
+                .section {
+                    padding: 4rem 1.25rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- ── Navigation ── -->
+        <nav>
+            <a href="#" class="nav-logo">ばんだう</a>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#works">Works</a></li>
+                <li><a href="#sns">Contact</a></li>
+            </ul>
+        </nav>
+
+        <!-- ── Hero ── -->
+        <section class="hero">
+            <!-- TODO: バッジのテキストを変えてください -->
+            <div class="hero-badge">Developer &amp; Creator</div>
+
+            <h1>
+                <!-- TODO: あなたの名前・活動名に変えてください -->
+                ばんだう<br />
+                <span class="gradient">を入れてください</span>
+            </h1>
+
+            <!-- TODO: キャッチコピーや一言自己紹介に変えてください -->
+            <p class="hero-desc">プログラム作成して、発信していきます！</p>
+
+            <div class="hero-btns">
+                <a href="#works" class="btn btn-primary"
+                    >&#128640; 作品を見る</a
+                >
+                <a href="#sns" class="btn btn-outline">SNS をフォロー</a>
+            </div>
+        </section>
+
+        <hr class="divider" />
+
+        <!-- ── About ── -->
+        <section class="section" id="about">
+            <p class="section-label">About</p>
+            <h2>自己紹介</h2>
+            <p class="section-sub">
+                開発者として、どんな技術に取り組んでいるかを紹介します。
+            </p>
+
+            <div class="about-grid">
+                <!-- TODO: 顔写真がある場合は img タグに変えてください -->
+                <div class="avatar">&#128104;&#8205;&#128187;</div>
+
+                <div class="about-body">
+                    <!-- TODO: 自己紹介文を書いてください -->
+                    <p>ばんだうです、ネットの海をさまよっています。</p>
+                    <p>
+                        YouTube では作ったプログラムの解説動画を公開しています。
+                        X（旧
+                        Twitter）では開発の進捗やアイデアを日々発信中です。
+                    </p>
+
+                    <!-- TODO: 使っている言語・技術に変えてください -->
+                    <div class="tags">
+                        <span class="tag">Python</span>
+                        <span class="tag">JavaScript</span>
+                        <span class="tag">使う言語を追加</span>
+                        <span class="tag">使うフレームワーク</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="divider" />
+
+        <!-- ── Works ── -->
+        <section class="section" id="works">
+            <p class="section-label">Works</p>
+            <h2>制作物</h2>
+            <p class="section-sub">
+                これまでに作ったプログラムやツールを紹介します。
+            </p>
+
+            <div class="works-grid">
+                <!-- TODO: 作品カードを自分のものに書き換えてください。href に GitHub リポジトリの URL を入れると良いです -->
+
+                <a href="#" class="card">
+                    <div class="card-icon">&#128640;</div>
+                    <h3>作品名 1</h3>
+                    <p>
+                        ここに作品の説明を書きます。どんな機能があるか、どんな問題を解決するツールかを書きましょう。
+                    </p>
+                    <div class="card-foot">
+                        <span class="lang-badge">Python</span>
+                        <span class="card-link">GitHub &#8594;</span>
+                    </div>
+                </a>
+
+                <a href="#" class="card">
+                    <div class="card-icon">&#9889;</div>
+                    <h3>作品名 2</h3>
+                    <p>
+                        ここに作品の説明を書きます。どんな機能があるか、どんな問題を解決するツールかを書きましょう。
+                    </p>
+                    <div class="card-foot">
+                        <span class="lang-badge">JavaScript</span>
+                        <span class="card-link">GitHub &#8594;</span>
+                    </div>
+                </a>
+
+                <a href="#" class="card">
+                    <div class="card-icon">&#128736;</div>
+                    <h3>作品名 3</h3>
+                    <p>
+                        ここに作品の説明を書きます。どんな機能があるか、どんな問題を解決するツールかを書きましょう。
+                    </p>
+                    <div class="card-foot">
+                        <span class="lang-badge">C++</span>
+                        <span class="card-link">GitHub &#8594;</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <hr class="divider" />
+
+        <!-- ── SNS ── -->
+        <section class="section" id="sns">
+            <p class="section-label">Contact</p>
+            <h2>SNS・フォロー</h2>
+            <p class="section-sub">
+                YouTube と X で活動中です。ぜひフォローしてください！
+            </p>
+
+            <div class="sns-grid">
+                <!-- TODO: href の URL をあなたの YouTube チャンネルの URL に変えてください -->
+                <a
+                    href="https://www.youtube.com/@チャンネル名"
+                    target="_blank"
+                    rel="noopener"
+                    class="sns-card youtube"
+                >
+                    <div class="sns-icon youtube">&#9654;</div>
+                    <div class="sns-info">
+                        <small>YouTube</small>
+                        <strong>チャンネル名</strong>
+                    </div>
+                </a>
+
+                <!-- TODO: href の URL をあなたの X (Twitter) のプロフィール URL に変えてください -->
+                <a
+                    href="https://x.com/ユーザーID"
+                    target="_blank"
+                    rel="noopener"
+                    class="sns-card x"
+                >
+                    <div class="sns-icon x">&#120143;</div>
+                    <div class="sns-info">
+                        <small>X (Twitter)</small>
+                        <strong>@ユーザーID</strong>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- ── Footer ── -->
+        <footer>
+            <!-- TODO: 名前と年を変えてください -->
+            <p>
+                &#169; 2026 YourName &mdash; Hosted on
+                <a
+                    href="https://pages.github.com/"
+                    target="_blank"
+                    rel="noopener"
+                    >GitHub Pages</a
+                >
+            </p>
+        </footer>
+    </body>
+</html>
